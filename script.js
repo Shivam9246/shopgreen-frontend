@@ -6,7 +6,7 @@
 //  - My Orders link
 // ============================================================
 
-const API_BASE = "http://localhost:5000/api";
+const API_BASE = "https://shopgreen-backend.onrender.com";
 
 // ===== AUTH HELPERS =====
 const getToken = () => localStorage.getItem("shopgreen_token");
