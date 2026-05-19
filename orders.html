@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Orders – ShopGreen</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* ── Page Layout ── */
+    .orders-page {
+      max-width: 860px;
+      margin: 40px auto;
+      padding: 0 20px 60px;
+    }
+    .orders-page h1 {
+      font-size: 26px;
+      color: #2e8b57;
+      margin-bottom: 6px;
+    }
+    .orders-page .subtitle {
+      color: #888;
+      font-size: 14px;
+      margin-bottom: 32px;
+    }
+
+    /* ── Login prompt ── */
+    .login-prompt {
+      text-align: center;
+      padding: 80px 20px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    }
+    .login-prompt .icon { font-size: 56px; margin-bottom: 16px; }
+    .login-prompt h2 { color: #333; margin-bottom: 8px; }
+    .login-prompt p  { color: #888; margin-bottom: 24px; }
+    .login-prompt a  {
+      background: #2e8b57;
+      color: white;
+      padding: 12px 28px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    /* ── Empty state ── */
+    .empty-orders {
+      text-align: center;
+      padding: 80px 20px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    }
+    .empty-orders .icon { font-size: 56px; margin-bottom: 16px; }
+    .empty-orders h2 { color: #333; margin-bottom: 8px; }
+    .empty-orders p  { color: #888; margin-bottom: 24px; }
+    .empty-orders a  {
+      background: #2e8b57;
+      color: white;
+      padding: 12px 28px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    /* ── Loading ── */
+    .loading {
+      text-align: center;
+      padding: 60px;
+      color: #888;
+      font-size: 16px;
+    }
+    .spinner {
+      width: 40px; height: 40px;
+      border: 4px solid #e0f0e8;
+      border-top-color: #2e8b57;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Order Card ── */
+    .order-card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+      margin-bottom: 20px;
+      overflow: hidden;
+      transition: box-shadow 0.2s;
+    }
+    .order-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.12); }
+
+    /* Order Header */
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 24px;
+      background: #f8fffe;
+      border-bottom: 1px solid #e8f5ee;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .order-id {
+      font-size: 13px;
+      color: #888;
+    }
+    .order-id strong { color: #2e8b57; font-family: monospace; }
+    .order-date { font-size: 13px; color: #888; }
+
+    /* Status Badge */
+    .order-status {
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .status-processing  { background: #fff3cd; color: #856404; }
+    .status-confirmed   { background: #d1ecf1; color: #0c5460; }
+    .status-shipped     { background: #cce5ff; color: #004085; }
+    .status-delivered   { background: #d4edda; color: #155724; }
+    .status-cancelled   { background: #f8d7da; color: #721c24; }
+
+    /* Payment Badge */
+    .payment-badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .payment-paid    { background: #d4edda; color: #155724; }
+    .payment-pending { background: #fff3cd; color: #856404; }
+    .payment-failed  { background: #f8d7da; color: #721c24; }
+
+    /* Order Body */
+    .order-body { padding: 20px 24px; }
+
+    .order-items { margin-bottom: 16px; }
+    .order-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .order-item:last-child { border-bottom: none; }
+    .order-item-emoji { font-size: 28px; width: 40px; text-align: center; }
+    .order-item-info  { flex: 1; }
+    .order-item-name  { font-weight: 600; color: #333; font-size: 14px; }
+    .order-item-meta  { font-size: 12px; color: #888; margin-top: 2px; }
+    .order-item-price { font-weight: 700; color: #2e8b57; font-size: 14px; }
+
+    /* Order Footer */
+    .order-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+      background: #f8fffe;
+      border-top: 1px solid #e8f5ee;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .order-total {
+      font-size: 16px;
+      font-weight: 700;
+      color: #333;
+    }
+    .order-total span { color: #2e8b57; }
+    .order-method {
+      font-size: 13px;
+      color: #888;
+    }
+
+    /* ── Summary Stats ── */
+    .orders-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .stat-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .stat-card .stat-icon  { font-size: 28px; margin-bottom: 8px; }
+    .stat-card .stat-value { font-size: 24px; font-weight: 800; color: #2e8b57; }
+    .stat-card .stat-label { font-size: 12px; color: #888; margin-top: 4px; }
+
+    /* ── Back button ── */
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #2e8b57;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 24px;
+      transition: gap 0.2s;
+    }
+    .back-btn:hover { gap: 10px; }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .orders-stats { grid-template-columns: 1fr; }
+      .order-header { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========== NAVBAR ========== -->
+  <nav class="navbar">
+    <div class="logo">Shop<span>Green</span></div>
+    <div style="display:flex; align-items:center; gap:12px;">
+      <div class="auth-buttons" id="authButtons"></div>
+      <button class="cart-btn" onclick="window.location.href='index.html'">
+        🛒 Shop
+      </button>
+    </div>
+  </nav>
+
+  <!-- ========== MAIN CONTENT ========== -->
+  <main class="orders-page">
+    <a href="index.html" class="back-btn">← Back to Shop</a>
+    <h1>📦 My Orders</h1>
+    <p class="subtitle">Track and manage all your ShopGreen orders</p>
+
+    <!-- Content injected by JS -->
+    <div id="ordersContent">
+      <div class="loading">
+        <div class="spinner"></div>
+        Loading your orders...
+      </div>
+    </div>
+  </main>
+
+  <!-- ========== TOAST ========== -->
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    const API_BASE  = "http://localhost:5000/api";
+    const getToken  = () => localStorage.getItem("shopgreen_token");
+    const getUser   = () => JSON.parse(localStorage.getItem("shopgreen_user") || "null");
+    const isLoggedIn = () => !!getToken();
+
+    // ── Update Navbar Auth UI ──
+    function updateAuthUI() {
+      const user    = getUser();
+      const buttons = document.getElementById("authButtons");
+      if (user) {
+        buttons.innerHTML = `
+          <span style="font-weight:600;color:#2e8b57;font-size:14px;">👤 ${user.name}</span>
+          <button onclick="handleLogout()" style="background:#e74c3c;border:none;color:white;padding:7px 16px;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px;">Logout</button>
+        `;
+      } else {
+        buttons.innerHTML = `
+          <a href="index.html" style="background:#2e8b57;color:white;padding:7px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px;">Login</a>
+        `;
+      }
+    }
+
+    window.handleLogout = () => {
+      localStorage.removeItem("shopgreen_token");
+      localStorage.removeItem("shopgreen_user");
+      window.location.href = "index.html";
+    };
+
+    // ── Toast ──
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    // ── Format date ──
+    function formatDate(dateStr) {
+      return new Date(dateStr).toLocaleDateString("en-IN", {
+        day: "numeric", month: "short", year: "numeric",
+        hour: "2-digit", minute: "2-digit",
+      });
+    }
+
+    // ── Status label ──
+    function statusClass(status) {
+      return `status-${status?.toLowerCase() || "processing"}`;
+    }
+
+    // ── Render Orders ──
+    function renderOrders(orders) {
+      const container = document.getElementById("ordersContent");
+
+      if (orders.length === 0) {
+        container.innerHTML = `
+          <div class="empty-orders">
+            <div class="icon">🛍️</div>
+            <h2>No orders yet!</h2>
+            <p>Start shopping and your orders will appear here.</p>
+            <a href="index.html">Shop Now →</a>
+          </div>`;
+        return;
+      }
+
+      // Stats
+      const totalSpent    = orders.reduce((s, o) => s + o.totalAmount, 0);
+      const delivered     = orders.filter(o => o.orderStatus === "delivered").length;
+      const inProgress    = orders.filter(o => !["delivered","cancelled"].includes(o.orderStatus)).length;
+
+      container.innerHTML = `
+        <div class="orders-stats">
+          <div class="stat-card">
+            <div class="stat-icon">📦</div>
+            <div class="stat-value">${orders.length}</div>
+            <div class="stat-label">Total Orders</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-value">${delivered}</div>
+            <div class="stat-label">Delivered</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">💰</div>
+            <div class="stat-value">$${totalSpent}</div>
+            <div class="stat-label">Total Spent</div>
+          </div>
+        </div>
+        ${orders.map(order => `
+          <div class="order-card">
+            <div class="order-header">
+              <div>
+                <div class="order-id">Order ID: <strong>#${order._id.slice(-8).toUpperCase()}</strong></div>
+                <div class="order-date">📅 ${formatDate(order.createdAt)}</div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <span class="order-status ${statusClass(order.orderStatus)}">${order.orderStatus}</span>
+                <span class="payment-badge payment-${order.paymentStatus}">${order.paymentStatus}</span>
+              </div>
+            </div>
+
+            <div class="order-body">
+              <div class="order-items">
+                ${order.items.map(item => `
+                  <div class="order-item">
+                    <div class="order-item-emoji">${item.image || "📦"}</div>
+                    <div class="order-item-info">
+                      <div class="order-item-name">${item.name}</div>
+                      <div class="order-item-meta">Qty: ${item.quantity} × $${item.price}</div>
+                    </div>
+                    <div class="order-item-price">$${item.price * item.quantity}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="order-footer">
+              <div class="order-total">Total: <span>$${order.totalAmount}</span></div>
+              <div class="order-method">💳 ${order.paymentMethod?.toUpperCase()}</div>
+            </div>
+          </div>
+        `).join("")}
+      `;
+    }
+
+    // ── Fetch Orders ──
+    async function loadOrders() {
+      if (!isLoggedIn()) {
+        document.getElementById("ordersContent").innerHTML = `
+          <div class="login-prompt">
+            <div class="icon">🔐</div>
+            <h2>Please Login First</h2>
+            <p>You need to be logged in to view your orders.</p>
+            <a href="index.html">Go to Login →</a>
+          </div>`;
+        return;
+      }
+
+      try {
+        const res  = await fetch(`${API_BASE}/orders/my`, {
+          headers: { Authorization: `Bearer ${getToken()}` },
+        });
+        const data = await res.json();
+        if (data.success) {
+          renderOrders(data.orders);
+        } else {
+          showToast("❌ Failed to load orders");
+        }
+      } catch (err) {
+        document.getElementById("ordersContent").innerHTML = `
+          <div class="empty-orders">
+            <div class="icon">⚠️</div>
+            <h2>Connection Error</h2>
+            <p>Could not connect to server. Make sure your backend is running.</p>
+            <a href="index.html">← Back to Shop</a>
+          </div>`;
+      }
+    }
+
+    // ── Init ──
+    updateAuthUI();
+    loadOrders();
+  </script>
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopGreen</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <style>
+    /* ── Auth Buttons in Navbar ── */
+    .auth-buttons { display: flex; align-items: center; gap: 8px; }
+    .login-btn {
+      background: transparent;
+      border: 2px solid #2e8b57;
+      color: #2e8b57;
+      padding: 7px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    .login-btn:hover { background: #2e8b57; color: white; }
+    .register-btn {
+      background: #2e8b57;
+      border: 2px solid #2e8b57;
+      color: white;
+      padding: 7px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    .register-btn:hover { background: #246b45; }
+    .logout-btn {
+      background: #e74c3c;
+      border: none;
+      color: white;
+      padding: 7px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .user-name {
+      font-weight: 600;
+      color: #2e8b57;
+      font-size: 14px;
+    }
+
+    /* ── Auth Modal Overlay ── */
+    .auth-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+    .auth-box {
+      background: white;
+      border-radius: 16px;
+      padding: 32px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+      position: relative;
+    }
+    .auth-box h2 {
+      text-align: center;
+      color: #2e8b57;
+      margin-bottom: 20px;
+      font-size: 24px;
+    }
+    .auth-close {
+      position: absolute;
+      top: 16px; right: 16px;
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: #666;
+    }
+
+    /* ── Auth Tabs ── */
+    .auth-tabs {
+      display: flex;
+      margin-bottom: 24px;
+      border-bottom: 2px solid #eee;
+    }
+    .auth-tab {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      background: none;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #999;
+      transition: color 0.2s;
+    }
+    .auth-tab.active {
+      color: #2e8b57;
+      border-bottom: 2px solid #2e8b57;
+      margin-bottom: -2px;
+    }
+
+    /* ── Auth Form Fields ── */
+    .auth-field {
+      margin-bottom: 16px;
+    }
+    .auth-field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #444;
+      margin-bottom: 6px;
+    }
+    .auth-field input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 2px solid #eee;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+      transition: border 0.2s;
+      box-sizing: border-box;
+    }
+    .auth-field input:focus { border-color: #2e8b57; }
+    .auth-submit {
+      width: 100%;
+      padding: 12px;
+      background: #2e8b57;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.2s;
+    }
+    .auth-submit:hover { background: #246b45; }
+  </style>
+</head>
+<body>
+
+  <!-- ========== NAVBAR ========== -->
+  <nav class="navbar">
+    <div class="logo">Shop<span>Green</span></div>
+
+    <input
+      type="text"
+      class="search-box"
+      id="searchInput"
+      placeholder="Search products..."
+      oninput="filterProducts()"
+    />
+
+    <div style="display:flex; align-items:center; gap:12px;">
+      <!-- Auth Buttons (Login/Register or Username/Logout) -->
+      <div class="auth-buttons" id="authButtons">
+        <button class="login-btn"    onclick="openAuthModal('login')">Login</button>
+        <button class="register-btn" onclick="openAuthModal('register')">Register</button>
+      </div>
+
+      <!-- Cart Button -->
+      <button class="cart-btn" onclick="toggleCart()">
+        🛒 Cart
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+  </nav>
+
+
+  <!-- ========== HERO BANNER ========== -->
+  <section class="hero">
+    <h1>Fresh deals, every day 🌿</h1>
+    <p>Discover our handpicked products at amazing prices</p>
+  </section>
+
+
+  <!-- ========== CATEGORY FILTER ========== -->
+  <section class="filter-section">
+    <button class="filter-btn active" onclick="setCategory('All', this)">All</button>
+    <button class="filter-btn" onclick="setCategory('Electronics', this)">Electronics</button>
+    <button class="filter-btn" onclick="setCategory('Footwear', this)">Footwear</button>
+    <button class="filter-btn" onclick="setCategory('Kitchen', this)">Kitchen</button>
+    <button class="filter-btn" onclick="setCategory('Bags', this)">Bags</button>
+    <button class="filter-btn" onclick="setCategory('Home', this)">Home</button>
+    <button class="filter-btn" onclick="setCategory('Fitness', this)">Fitness</button>
+  </section>
+
+
+  <!-- ========== PRODUCTS GRID ========== -->
+  <section class="products-section">
+    <h2 class="section-title">Featured Products</h2>
+    <div class="products-grid" id="productsGrid">
+      <!-- Products loaded from backend API -->
+    </div>
+    <p class="no-results" id="noResults" style="display:none;">
+      No products found. Try a different search!
+    </p>
+  </section>
+
+
+  <!-- ========== CART SIDEBAR ========== -->
+  <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+
+  <aside class="cart-panel" id="cartPanel">
+    <div class="cart-header">
+      <h3>🛒 Your Cart</h3>
+      <button class="close-btn" onclick="toggleCart()">✕</button>
+    </div>
+
+    <div class="cart-items" id="cartItems">
+      <p class="empty-msg">Your cart is empty</p>
+    </div>
+
+    <div class="cart-footer" id="cartFooter" style="display:none;">
+      <div class="cart-total">
+        Total: <strong id="cartTotal">$0</strong>
+      </div>
+      <!-- ✅ Connected to Razorpay checkout -->
+      <button class="checkout-btn" onclick="proceedToCheckout()">Proceed to Checkout →</button>
+    </div>
+  </aside>
+
+
+  <!-- ========== AUTH MODAL ========== -->
+  <div class="auth-modal" id="authModal">
+    <div class="auth-box">
+      <button class="auth-close" onclick="closeAuthModal()">✕</button>
+      <h2>🌿 ShopGreen</h2>
+
+      <!-- Tabs -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login"    onclick="switchAuthTab('login')">Login</button>
+        <button class="auth-tab"        data-tab="register" onclick="switchAuthTab('register')">Register</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="auth-field">
+          <label>Email</label>
+          <input type="email" id="loginEmail" placeholder="you@example.com" required />
+        </div>
+        <div class="auth-field">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="auth-submit">Login →</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" style="display:none;" onsubmit="handleRegister(event)">
+        <div class="auth-field">
+          <label>Full Name</label>
+          <input type="text" id="registerName" placeholder="Your name" required />
+        </div>
+        <div class="auth-field">
+          <label>Email</label>
+          <input type="email" id="registerEmail" placeholder="you@example.com" required />
+        </div>
+        <div class="auth-field">
+          <label>Password</label>
+          <input type="password" id="registerPassword" placeholder="Min 6 characters" required minlength="6" />
+        </div>
+        <button type="submit" class="auth-submit">Create Account →</button>
+      </form>
+
+    </div>
+  </div>
+
+
+  <!-- ========== TOAST NOTIFICATION ========== -->
+  <div class="toast" id="toast"></div>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
